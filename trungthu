@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Trung Thu Rực Rỡ</title>
+  <style>
+    html,body{height:100%;margin:0;font-family: 'Segoe UI', Roboto, Arial, sans-serif;}
+    body{
+      min-height:100vh;
+      background:url('assets/trang-chi-hang-chu-cuoi.jpg') center/cover no-repeat;
+      color:#fff;overflow:hidden;position:relative
+    }
+
+    h1{
+      position:relative;z-index:30;text-align:center;margin:18px 10px;font-weight:900;
+      font-size:56px;line-height:1;color:#fff;
+      text-shadow:0 0 15px #fff, 0 0 25px #ffeb3b, 0 0 40px #ff9800;
+    }
+
+    #sky{position:fixed;inset:0;pointer-events:none;z-index:10}
+
+    .lantern{
+      position:absolute;top:-20vh;pointer-events:auto;z-index:15;display:block;touch-action:none;
+    }
+    .lantern .icon{display:block;font-size:28px;line-height:1;cursor:pointer;user-select:none;text-shadow:0 0 8px #ffdca8,0 0 14px #f06}
+
+    @keyframes fall {
+      0%{transform: translateY(-20vh) scale(0.9); opacity:0}
+      10%{opacity:1}
+      100%{transform: translateY(115vh) scale(1.05); opacity:0.98}
+    }
+
+    .modal{
+      position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(0.95);
+      min-width:260px;max-width:600px;padding:18px;border-radius:12px;background:rgba(12,12,18,0.88);
+      color:#ffdca8;z-index:60;text-align:center;box-shadow:0 18px 60px rgba(0,0,0,0.6);opacity:0;transition:all 220ms ease;
+    }
+    .modal.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+    .close{position:absolute;right:10px;top:8px;border:none;background:transparent;color:#fff;font-size:18px;cursor:pointer}
+
+    .hint{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:50;padding:8px 12px;border-radius:999px;background:rgba(0,0,0,0.35);font-size:13px;color:#ffdca8}
+  </style>
+</head>
+<body>
+  <div style="text-align:center;margin-top:6px;z-index:30;position:relative">
+    <h1>🌕 Trung Thu Rực Rỡ 🌕</h1>
+  </div>
+
+  <div id="sky" aria-hidden="true"></div>
+
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-hidden="true">
+    <button class="close" id="closeModal">✕</button>
+    <div id="poemText">Chúc mừng Trung Thu!</div>
+  </div>
+
+  <div class="hint">Nhấn vào một icon đèn để xem lời chúc.</div>
+
+  <script>
+    const rand = (min,max)=> Math.random()*(max-min)+min;
+    const pick = arr => arr[Math.floor(Math.random()*arr.length)];
+
+    const ICONS = ['🏮','🌕','🧧','✨','🎆'];
+    const POEMS = [
+      'Trăng rằm sáng tỏ, chúc bạn Trung Thu an lành.',
+      'Đèn lồng lung linh, niềm vui ngập tràn.',
+      'Bánh nướng thơm lừng, hạnh phúc đong đầy.',
+      'Trung Thu đoàn viên, sum vầy hạnh phúc.',
+      'Chúc bạn một đêm trăng sáng lung linh.'
+    ];
+
+    const sky = document.getElementById('sky');
+    const modal = document.getElementById('modal');
+    const poemText = document.getElementById('poemText');
+    const closeModal = document.getElementById('closeModal');
+
+    function createLantern(){
+      const container = document.createElement('div');
+      container.className = 'lantern';
+      const size = Math.round(rand(20, 46));
+      const duration = rand(10, 20);
+      const delay = rand(0, 10);
+      const icon = document.createElement('span');
+      icon.className = 'icon';
+      icon.textContent = pick(ICONS);
+      icon.style.fontSize = size + 'px';
+      icon.style.animation = `fall ${duration}s linear ${delay}s infinite`;
+      icon.addEventListener('click', (ev)=>{
+        ev.stopPropagation();
+        poemText.textContent = pick(POEMS);
+        showPoem();
+        icon.style.transform = 'scale(1.4)';
+        setTimeout(()=> icon.style.transform='', 250);
+      });
+      container.style.left = Math.round(rand(0,100))+'vw';
+      container.appendChild(icon);
+      return container;
+    }
+
+    function populate(){
+      sky.innerHTML = '';
+      const frag = document.createDocumentFragment();
+      for(let i=0;i<150;i++) frag.appendChild(createLantern());
+      sky.appendChild(frag);
+    }
+
+    function showPoem(){modal.classList.add('show'); modal.setAttribute('aria-hidden','false');}
+    function hidePoem(){modal.classList.remove('show'); modal.setAttribute('aria-hidden','true');}
+
+    document.addEventListener('click', ()=> hidePoem());
+    closeModal.addEventListener('click', (e)=>{e.stopPropagation(); hidePoem();});
+
+    populate();
+  </script>
+</body>
+</html>
